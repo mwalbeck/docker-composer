@@ -234,3 +234,58 @@ jobs:
           tags: |
             ${{ steps.dockerhub_tags.outputs.tags }}
             ${{ steps.forgejo_tags.outputs.tags }}
+    
+  php8_6:
+    runs-on: dind
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Get docker tags - Docker Hub
+        id: dockerhub_tags
+        shell: sh
+        env:
+          VERSION_TYPE: "docker_env"
+          APP_ENV: "php8.6"
+          APP_NAME: "COMPOSER"
+          DOCKERFILE_PATH: "php8.6/Dockerfile"
+          IMAGE_NAME: "mwalbeck/composer"
+        run: |
+          determine-docker-tags
+
+      - name: Get docker tags - Forgejo
+        id: forgejo_tags
+        shell: sh
+        env:
+          VERSION_TYPE: "docker_env"
+          APP_ENV: "php8.6"
+          APP_NAME: "COMPOSER"
+          DOCKERFILE_PATH: "php8.6/Dockerfile"
+          IMAGE_NAME: "git.walbeck.it/mwalbeck/composer"
+        run: |
+          determine-docker-tags
+          dockerd &
+
+      - name: Login to Docker Hub
+        uses: actions/docker-login@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Login to Forgejo registry
+        uses: actions/docker-login@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: git.walbeck.it
+          username: ${{ secrets.DOCKER_REGISTRY_USERNAME }}
+          password: ${{ secrets.DOCKER_REGISTRY_TOKEN }}
+
+      - name: Set up Docker Buildx
+        uses: actions/docker-setup-buildx@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Build and push
+        uses: actions/docker-build-push@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          push: true
+          context: ./php8.6
+          tags: |
+            ${{ steps.dockerhub_tags.outputs.tags }}
+            ${{ steps.forgejo_tags.outputs.tags }}
