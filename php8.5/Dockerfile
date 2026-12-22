@@ -1,4 +1,4 @@
-FROM php:8.5.13-cli-trixie@sha256:dbf32b33595283b79fd1a37ebc1614bdf1b83d3750daad9a57d67dbb9b96ec16
+FROM php:8.5.14-cli-trixie@sha256:190ab2c0f358e58b04db4878a65d9364368bf8af51ee4ba456e2da1d4c1610a4
 
 SHELL [ "/bin/bash", "-exo", "pipefail", "-c" ]
 
